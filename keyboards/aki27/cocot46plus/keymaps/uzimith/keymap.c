@@ -26,8 +26,8 @@ enum layer_number {
     _SYMBOL,
     _NUM,
     _FUNCTION, // SYMBOL + NUM
-    _ADJUST,   // NUM + NAVI
-    _NAVI
+    _NAVI,
+    _ADJUST    // NUM + NAVI; must be the highest layer so it wins over both
 };
 
 enum custom_keycodes {
@@ -295,7 +295,7 @@ extern uint16_t scrl_div_array[];
 extern uint16_t angle_array[];
 
 // One fixed-width, NUL-terminated name per layer, in layer order.
-static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Adj  \0Navi ";
+static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Navi \0Adj  ";
 
 // Second OLED line: layer / cursor or scroll / CPI / scroll divider / angle.
 bool oled_task_user(void) {
