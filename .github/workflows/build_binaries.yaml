@@ -13,8 +13,10 @@ env:
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-latest
-    container: ghcr.io/qmk/qmk_cli:latest
+    # The fork is based on QMK 0.27 (January 2025), which the current QMK CLI
+    # container (Python 3.14, GCC 15) can no longer build. Use the distro
+    # AVR toolchain and an older Python instead.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout userspace
@@ -28,8 +30,16 @@ jobs:
           ref: ${{ env.QMK_REF }}
           submodules: recursive
 
-      - name: Install QMK CLI dependencies
-        run: pip install -r qmk_firmware/requirements.txt
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install toolchain and QMK CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr
+          pip install qmk -r qmk_firmware/requirements.txt
 
       - name: Configure QMK CLI
         run: |
@@ -40,22 +50,20 @@ jobs:
       - name: Build
         run: |
           avr-gcc --version | head -1
-          arm-none-eabi-gcc --version | head -1
           qmk userspace-compile -e DUMP_CI_METADATA=yes || touch .failed
           for f in $(find qmk_firmware/.build -name 'failed.log.*' | sort); do
             echo "::group::$f"
             sed -e 's/\x1b\[[0-9;]*m//g' "$f" | grep -v 'CI Metadata:'
             echo "::endgroup::"
           done
+          grep -h -A4 'Checking file size' qmk_firmware/.build/*.log* 2>/dev/null || true
           [ ! -f .failed ] || exit 1
 
       - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:
           name: Firmware
-          path: |
-            *.hex
-            *.uf2
+          path: '*.hex'
 
   publish:
     name: Publish
@@ -74,6 +82,4 @@ jobs:
         with:
           tag_name: latest
           name: Latest firmware
-          files: |
-            *.hex
-            *.uf2
+          files: '*.hex'

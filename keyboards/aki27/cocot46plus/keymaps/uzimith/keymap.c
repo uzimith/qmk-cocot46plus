@@ -15,173 +15,285 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+// Port of the keymap in uzimith/zmk-keyboard-cornix (config/cornix.keymap).
+
 #include QMK_KEYBOARD_H
-#include <stdio.h>
-#include "quantum.h"
 
-
-// Defines names for use in layer keycodes and the keymap
 enum layer_number {
     _BASE = 0,
-    _LOWER = 1,
-    _RAISE = 2,
-    _TRACKBALL = 3,
-    _Layer4 = 4,
-    _Layer5 = 5,
-    _Layer6 = 6
+    _WIN,      // OS overlay: left thumb GUI becomes CTRL for Windows
+    _SYMBOL,
+    _NUM,
+    _FUNCTION, // SYMBOL + NUM
+    _ADJUST,   // NUM + NAVI
+    _NAVI
 };
 
+enum custom_keycodes {
+    CTL_TAB = SAFE_RANGE, // TAB; with WIN_LCTL held, switches apps with ALT+TAB
+    WIN_LCTL              // LCTRL that also releases the ALT held by CTL_TAB
+};
 
-#define LW_MHEN LT(1,KC_INT5)  // lower
-#define RS_HENK LT(2,KC_INT4)  // raise
-#define DEL_ALT ALT_T(KC_DEL)
+// Home row mods
+#define HM_A    LCTL_T(KC_A)
+#define HM_S    LALT_T(KC_S)
+#define HM_D    LGUI_T(KC_D)
+#define HM_F    LSFT_T(KC_F)
+#define HM_J    RSFT_T(KC_J)
+#define HM_K    RGUI_T(KC_K)
+#define HM_L    RALT_T(KC_L)
+#define HM_SCLN RCTL_T(KC_SCLN)
 
-/*
-#define CPI_SW USER00
-#define SCRL_SW USER01
-#define ROT_R15 USER02
-#define ROT_L15 USER03
-#define SCRL_MO USER04
-#define SCRL_TO USER05
-#define SCRL_IN USER06
-*/
+// Symbol layer
+#define HM_GRV  LCTL_T(KC_GRV)
+#define HM_MINS LSFT_T(KC_MINS)
+#define HM_TILD RSFT_T(KC_GRV)  // taps ~ (see process_record_user)
+#define HM_PIPE RGUI_T(KC_BSLS) // taps | (see process_record_user)
+#define HM_BSLS RALT_T(KC_BSLS)
+#define HM_QUOT RCTL_T(KC_QUOT)
+
+// Number layer
+#define HM_1    LCTL_T(KC_1)
+#define HM_2    LALT_T(KC_2)
+#define HM_3    LGUI_T(KC_3)
+#define HM_4    LSFT_T(KC_4)
+#define HM_7    RSFT_T(KC_7)
+#define HM_8    RGUI_T(KC_8)
+#define HM_9    RALT_T(KC_9)
+#define HM_0    RCTL_T(KC_0)
+
+// Function layer
+#define HM_HOME RSFT_T(KC_HOME)
+#define HM_PGUP RGUI_T(KC_PGUP)
+
+// Thumbs
+#define NAV_LN2 LT(_NAVI, KC_LNG2)
+#define SYM_SPC LT(_SYMBOL, KC_SPC)
+#define NUM_LN1 LT(_NUM, KC_LNG1)
+#define NAV_DOT LT(_NAVI, KC_DOT)
+#define MO_NUM  MO(_NUM)
+#define MO_NAV  MO(_NAVI)
+
+#define TAB_PRV C(S(KC_TAB))
+#define TAB_NXT C(KC_TAB)
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [_BASE] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-       KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                          KC_Y,    KC_U,    KC_I,    KC_O,   KC_P,  KC_BSPC,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LCTL,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                                          KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN, KC_QUOT,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LSFT,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                                          KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH, KC_MINS,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        KC_LGUI, DEL_ALT,   LW_MHEN,  KC_SPC, KC_MS_BTN1,             KC_MS_BTN2,  KC_ENT, RS_HENK, KC_BSPC,  KC_ESC,
-                                                                 KC_PGUP, KC_MS_BTN3,    KC_PGDN, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+       KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                          KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, KC_BSPC,
+      XXXXXXX,    HM_A,    HM_S,    HM_D,    HM_F,    KC_G,                                          KC_H,    HM_J,    HM_K,    HM_L, HM_SCLN,  KC_ENT,
+      XXXXXXX,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                                          KC_N,    KC_M, KC_COMM, NAV_DOT, KC_SLSH, KC_MINS,
+                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN2,  MO_NAV, SYM_SPC, NUM_LN1, KC_RGUI,
+                                                                 KC_VOLD, KC_MUTE,    KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX
     ),
-  [_LOWER] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-       KC_ESC, KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                                       KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_BSPC,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LCTL, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       KC_LCBR, KC_RCBR, KC_LBRC, KC_RBRC, KC_COLN, KC_DQUO,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LSFT,  KC_GRV, KC_TILD, KC_NUBS, KC_PIPE, XXXXXXX,                                        KC_EQL, KC_PLUS, KC_LABK, KC_RABK, KC_QUES, KC_UNDS,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        KC_LGUI, DEL_ALT, KC_TRNS,  KC_SPC,   KC_MS_BTN4,             KC_MS_BTN5,  KC_ENT,   TT(3), KC_BSPC,  KC_ESC,
-                                                                 KC_PGUP, KC_MS_BTN3,    KC_PGDN, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  [_WIN] = LAYOUT(
+      CTL_TAB, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+      _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+      _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+                       WIN_LCTL, _______, _______, _______,    _______,                _______, _______, _______, _______, _______,
+                                                                 _______, _______,    _______, _______, _______, _______
     ),
-  [_RAISE] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-       KC_ESC,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                                          KC_6,    KC_7,    KC_8,    KC_9,   KC_0,  KC_BSPC,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LCTL,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                                        KC_APP,   KC_UP,S(KC_INT1), KC_UNDS, KC_DQUO, KC_COLN,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      KC_LSFT,   KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10,                                       KC_LEFT, KC_DOWN, KC_RGHT,  KC_DOT, KC_SLSH, KC_MINS,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        KC_LGUI, DEL_ALT,   TT(3),  KC_SPC,   KC_MS_BTN4,             KC_MS_BTN5,  KC_ENT, KC_TRNS, KC_BSPC,  KC_ESC,
-                                                                 KC_PGUP, KC_MS_BTN3,    KC_PGDN, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  [_SYMBOL] = LAYOUT(
+      XXXXXXX, KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                                       KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, XXXXXXX,
+      XXXXXXX,  HM_GRV, KC_LALT, KC_LGUI, HM_MINS, KC_PLUS,                                        KC_EQL, HM_TILD, HM_PIPE, HM_BSLS, HM_QUOT, XXXXXXX,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       KC_DQUO, KC_QUOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                        XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_1, XXXXXXX,
+                                                                 _______, _______,    _______, _______, _______, _______
     ),
-  [_TRACKBALL] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RGB_TOG,                                       SCRL_TO,  CPI_SW, SCRL_SW, ROT_L15, ROT_R15, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, RGB_VAI, RGB_SAI, RGB_HUI, RGB_MOD,                                       SCRL_MO, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, RGB_VAD, RGB_SAD, RGB_HUD,RGB_RMOD,                                       SCRL_IN, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        KC_LGUI, DEL_ALT, KC_TRNS,  KC_SPC,   KC_MS_BTN1,             KC_MS_BTN2,  KC_ENT, RS_HENK, KC_BSPC,  KC_ESC,
-                                                                 KC_PGUP, KC_MS_BTN3,    KC_PGDN, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  [_NUM] = LAYOUT(
+      _______, _______, _______, _______, _______, _______,                                       XXXXXXX, XXXXXXX, KC_ASTR, XXXXXXX, XXXXXXX, _______,
+      _______,    HM_1,    HM_2,    HM_3,    HM_4,    KC_5,                                          KC_6,    HM_7,    HM_8,    HM_9,    HM_0, _______,
+      _______, _______, _______, _______, KC_MINS, KC_PLUS,                                        KC_EQL, _______, _______, _______, _______, _______,
+                        _______, _______, _______, _______,    _______,                _______, _______, _______,    KC_2, XXXXXXX,
+                                                                 _______, _______,    _______, _______, _______, _______
     ),
-  [_Layer4] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,   XXXXXXX,             XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,
-                                                                 XXXXXXX, XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  [_FUNCTION] = LAYOUT(
+      _______,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                                         KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10,  KC_F11,
+      _______, _______, _______, KC_PSCR, KC_SCRL, KC_PAUS,                                        KC_INS, HM_HOME, HM_PGUP, _______, _______,  KC_F12,
+      _______, _______, _______, _______, _______, _______,                                        KC_DEL,  KC_END, KC_PGDN, _______, _______, _______,
+                        _______, _______, _______, _______,    _______,                _______, _______, _______,    KC_3, _______,
+                                                                 _______, _______,    _______, _______, _______, _______
     ),
-  [_Layer5] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,   XXXXXXX,             XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,
-                                                                 XXXXXXX, XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  // The Bluetooth keys of the Cornix have no use on a wired board; their
+  // place is taken by the bootloader, RGB and trackball settings.
+  [_ADJUST] = LAYOUT(
+      QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RGB_TOG,                                       SCRL_TO,  CPI_SW, SCRL_SW, ROT_L15, ROT_R15, XXXXXXX,
+      KC_CAPS, XXXXXXX, RGB_VAI, RGB_SAI, RGB_HUI, RGB_MOD,                                       SCRL_MO, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX, RGB_VAD,TG(_WIN), RGB_HUD,RGB_RMOD,                                       SCRL_IN, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                        XXXXXXX, XXXXXXX, XXXXXXX, _______,    XXXXXXX,                XXXXXXX, _______, XXXXXXX,    KC_4, XXXXXXX,
+                                                                 _______, _______,    _______, _______, _______, _______
     ),
-  [_Layer6] = LAYOUT(
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|-------------------------------------------------------|                                   |-------------------------------------------------------|
-                        XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,   XXXXXXX,             XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,
-                                                                 XXXXXXX, XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
-                                                            //`--------------'  `--------------'
+  [_NAVI] = LAYOUT(
+      XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
+                        XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
+                                                                 _______, _______,    _______, _______, _______, _______
     )
 };
 
-#if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [0] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [1] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [2] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [3] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [4] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [5] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
-    [6] = { ENCODER_CCW_CW(KC_PGUP, KC_PGDN) },
+    [_BASE]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [_WIN]      = { ENCODER_CCW_CW(_______, _______) },
+    [_SYMBOL]   = { ENCODER_CCW_CW(_______, _______) },
+    [_NUM]      = { ENCODER_CCW_CW(_______, _______) },
+    [_FUNCTION] = { ENCODER_CCW_CW(_______, _______) },
+    [_ADJUST]   = { ENCODER_CCW_CW(_______, _______) },
+    [_NAVI]     = { ENCODER_CCW_CW(_______, _______) },
 };
-#endif
 
+// Combos are matched against the base layer keycodes (COMBO_ONLY_FROM_LAYER).
+enum combos {
+    CB_LCBR,
+    CB_RCBR,
+    CB_LPRN,
+    CB_RPRN,
+    CB_LBRC,
+    CB_RBRC,
+    CB_ESC,
+    CB_TAB,
+    CB_MCLK_L, // first combo that is only active on the navigation layer
+    CB_MCLK_R
+};
 
+const uint16_t PROGMEM cb_lcbr[]   = {KC_E, KC_R, COMBO_END};
+const uint16_t PROGMEM cb_rcbr[]   = {KC_U, KC_I, COMBO_END};
+const uint16_t PROGMEM cb_lprn[]   = {HM_F, KC_G, COMBO_END};
+const uint16_t PROGMEM cb_rprn[]   = {KC_H, HM_J, COMBO_END};
+const uint16_t PROGMEM cb_lbrc[]   = {KC_C, KC_V, COMBO_END};
+const uint16_t PROGMEM cb_rbrc[]   = {KC_M, KC_COMM, COMBO_END};
+const uint16_t PROGMEM cb_esc[]    = {KC_Q, KC_W, COMBO_END};
+const uint16_t PROGMEM cb_tab[]    = {KC_W, KC_E, COMBO_END};
+const uint16_t PROGMEM cb_mclk_l[] = {HM_D, HM_F, COMBO_END};
+const uint16_t PROGMEM cb_mclk_r[] = {KC_M, KC_COMM, COMBO_END};
+
+combo_t key_combos[] = {
+    [CB_LCBR]   = COMBO(cb_lcbr, KC_LCBR),
+    [CB_RCBR]   = COMBO(cb_rcbr, KC_RCBR),
+    [CB_LPRN]   = COMBO(cb_lprn, KC_LPRN),
+    [CB_RPRN]   = COMBO(cb_rprn, KC_RPRN),
+    [CB_LBRC]   = COMBO(cb_lbrc, KC_LBRC),
+    [CB_RBRC]   = COMBO(cb_rbrc, KC_RBRC),
+    [CB_ESC]    = COMBO(cb_esc, KC_ESC),
+    [CB_TAB]    = COMBO(cb_tab, KC_TAB),
+    [CB_MCLK_L] = COMBO(cb_mclk_l, KC_MS_BTN3),
+    [CB_MCLK_R] = COMBO(cb_mclk_r, KC_MS_BTN3),
+};
+
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+    uint8_t layer = get_highest_layer(layer_state);
+    if (combo_index >= CB_MCLK_L) {
+        return layer == _NAVI;
+    }
+    return layer <= _WIN;
+}
+
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    if (IS_QK_MOD_TAP(keycode) && (QK_MOD_TAP_GET_MODS(keycode) & MOD_LSFT)) {
+        return 200;
+    }
+    return TAPPING_TERM;
+}
+
+static bool     hrm_idle     = true;
+static uint16_t last_press   = 0;
+static bool     alt_tab_held = false;
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) {
+        if (IS_QK_MOD_TAP(keycode)) {
+            hrm_idle = TIMER_DIFF_16(record->event.time, last_press) >= HRM_PRIOR_IDLE;
+        }
+        last_press = record->event.time;
+    }
+    return true;
+}
+
+// Home row mods: a key tapped while the mod-tap is held makes it a hold.
+bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
+    return IS_QK_MOD_TAP(keycode) && hrm_idle;
+}
+
+// Layer-taps become a hold as soon as another key is pressed.
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    return IS_QK_LAYER_TAP(keycode);
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case HM_TILD:
+        case HM_PIPE:
+            // Mod-taps cannot carry a shifted keycode, so send it by hand.
+            if (record->tap.count) {
+                if (record->event.pressed) {
+                    tap_code16(S(QK_MOD_TAP_GET_TAP_KEYCODE(keycode)));
+                }
+                return false;
+            }
+            return true;
+
+        case WIN_LCTL:
+            if (record->event.pressed) {
+                register_code(KC_LCTL);
+            } else {
+                unregister_code(KC_LCTL);
+                if (alt_tab_held) {
+                    unregister_code(KC_LALT);
+                    alt_tab_held = false;
+                }
+            }
+            return false;
+
+        case CTL_TAB:
+            if (record->event.pressed) {
+                // First TAB with WIN_LCTL held: swap CTRL for a held ALT so
+                // CTRL+TAB switches apps the way CMD+TAB does on macOS.
+                if (get_mods() & MOD_BIT(KC_LCTL)) {
+                    unregister_code(KC_LCTL);
+                    register_code(KC_LALT);
+                    alt_tab_held = true;
+                }
+                register_code(KC_TAB);
+            } else {
+                unregister_code(KC_TAB);
+            }
+            return false;
+    }
+    return true;
+}
 
 layer_state_t layer_state_set_user(layer_state_t state) {
+    state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
+    state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
+
+    // The trackball scrolls while the symbol layer (space) is held.
+    cocot_set_scroll_mode(get_highest_layer(state) == _SYMBOL);
+
     switch (get_highest_layer(state)) {
-    case _LOWER:
-        rgblight_sethsv_range(HSV_BLUE, 0, 2);
-        cocot_set_scroll_mode(true);
-        break;
-    case _RAISE:
-        rgblight_sethsv_range(HSV_RED, 0, 2);
-        cocot_set_scroll_mode(true);
-        break;
-    case _TRACKBALL:
-        rgblight_sethsv_range(HSV_GREEN, 0, 2);
-        cocot_set_scroll_mode(false);
-        break;
-    case _Layer4:
-        rgblight_sethsv_range(HSV_YELLOW, 0, 2);
-        cocot_set_scroll_mode(false);
-        break;
-    case _Layer5:
+    case _WIN:
         rgblight_sethsv_range(HSV_CYAN, 0, 2);
-        cocot_set_scroll_mode(false);
         break;
-    case _Layer6:
+    case _SYMBOL:
+        rgblight_sethsv_range(HSV_BLUE, 0, 2);
+        break;
+    case _NUM:
+        rgblight_sethsv_range(HSV_RED, 0, 2);
+        break;
+    case _FUNCTION:
+        rgblight_sethsv_range(HSV_YELLOW, 0, 2);
+        break;
+    case _ADJUST:
         rgblight_sethsv_range(HSV_ORANGE, 0, 2);
-        cocot_set_scroll_mode(false);
+        break;
+    case _NAVI:
+        rgblight_sethsv_range(HSV_GREEN, 0, 2);
         break;
     default:
-        rgblight_sethsv_range( 0, 0, 0, 0, 2);
-        cocot_set_scroll_mode(false);
+        rgblight_sethsv_range(0, 0, 0, 0, 2);
         break;
     }
-    rgblight_set_effect_range( 2, 10);
-      return state;
-};
-
+    rgblight_set_effect_range(2, 10);
+    return state;
+}
 
 #ifdef OLED_ENABLE
 bool oled_task_user(void) {
@@ -190,4 +302,3 @@ bool oled_task_user(void) {
     return false;
 }
 #endif
-

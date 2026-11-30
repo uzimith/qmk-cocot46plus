@@ -1,7 +1,6 @@
 {
     "userspace_version": "1.0",
     "build_targets": [
-        ["aki27/cocot46plus", "uzimith"],
-        ["aki27/cocot46plus", "uzimith_rp2040"]
+        ["aki27/cocot46plus", "uzimith"]
     ]
 }

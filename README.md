@@ -6,19 +6,32 @@ cocot46plus は QMK 本家に収録されていないため、設計者のフォ
 
 ## キーマップ
 
-| キーマップ | 対象マイコン | 出力 | 元にした公式キーマップ |
-|---|---|---|---|
-| `uzimith` | Pro Micro (ATmega32U4) | `.hex` | `default` |
-| `uzimith_rp2040` | RP2040 版 Pro Micro 互換ボード | `.uf2` | `rp2040`（オートクリックレイヤー付き） |
+`uzimith`（Pro Micro / ATmega32U4 用、出力は `.hex`）。
+[uzimith/zmk-keyboard-cornix](https://github.com/uzimith/zmk-keyboard-cornix) の `config/cornix.keymap` を移植したものです。
 
-どちらも VIA 有効なので、書き込み後は [Remap](https://remap-keys.app/configure) / VIA からキーマップを変更できます。
-使わない方は `qmk.json` の `build_targets` とディレクトリから削除してください。
+| レイヤー | 入り方 |
+|---|---|
+| Base | — |
+| Win | Adjust レイヤーの `C` の位置でトグル。左親指の GUI が CTRL になり、CTRL+TAB でアプリ切り替え |
+| Symbol | Space 長押し（左右） |
+| Num | 左親指の内側キー長押し / 右親指 LANG1 長押し |
+| Function | Symbol + Num |
+| Adjust | Num + Navi（左右の親指内側キーを同時押し） |
+| Navi | 左親指 LANG2 長押し / 右親指の内側キー長押し / `.` 長押し |
+
+Cornix との違い:
+
+- 最下段は片側 4 キーなので、外側の Alt と Adjust キーはありません。Alt はホームロウ（`S` / `L`）を使います。
+- Adjust レイヤーの Bluetooth 関連キーは、ブートローダー・RGB・トラックボール設定に置き換えています。
+- ホームロウ Mod の「反対の手のキーでだけホールドになる」判定は、このフォークの QMK にはないため再現していません。
+- Symbol レイヤー（Space 長押し）の間、トラックボールはスクロールになります。
+- エンコーダーは回転で音量、押し込みでミュートです。
 
 ## ビルド
 
 ### GitHub Actions
 
-push すると `.github/workflows/build_binaries.yaml` がビルドし、Releases の `latest` にファームウェアを公開します。
+push すると `.github/workflows/build_binaries.yaml` がビルドし、Releases の `latest` に `.hex` を公開します。
 
 ### ローカル
 
