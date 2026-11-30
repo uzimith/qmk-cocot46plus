@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include QMK_KEYBOARD_H
 #include <stdio.h>
+#include <stdlib.h>
 
 enum layer_number {
     _BASE = 0,
@@ -297,6 +298,33 @@ extern uint16_t angle_array[];
 // One fixed-width, NUL-terminated name per layer, in layer order.
 static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Navi \0Adj  ";
 
+#ifdef TRACKBALL_DIAG
+// Diagnostic build (keymap uzimith_diag): the second OLED line shows how far
+// the cursor has been moved on each axis and the sensor's surface quality.
+static uint16_t diag_x = 0;
+static uint16_t diag_y = 0;
+
+report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
+    diag_x += abs(mouse_report.x);
+    diag_y += abs(mouse_report.y);
+    return mouse_report;
+}
+
+bool oled_task_user(void) {
+    static uint16_t last_read = 0;
+    static uint8_t  squal     = 0;
+    char            buf[21];
+
+    if (timer_elapsed(last_read) > 200) {
+        last_read = timer_read();
+        squal     = adns5050_read_reg(0x05); // SQUAL
+    }
+    render_logo();
+    snprintf(buf, sizeof(buf), " X%5u Y%5u Q%3u", diag_x, diag_y, squal);
+    oled_write(buf, false);
+    return false;
+}
+#else
 // Second OLED line: layer / cursor or scroll / CPI / scroll divider / angle.
 bool oled_task_user(void) {
     char buf[16];
@@ -312,4 +340,5 @@ bool oled_task_user(void) {
     oled_write(buf, false);
     return false;
 }
+#endif // TRACKBALL_DIAG
 #endif
