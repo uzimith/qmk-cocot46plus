@@ -128,7 +128,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
       XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
-                        XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
+                        XXXXXXX, _______, _______, _______, KC_MS_BTN2,             KC_MS_BTN2, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
     )
 };
