@@ -2,6 +2,7 @@
 
 // Home row mods: ctrl/alt/gui resolve after 250 ms, shift after 200 ms
 // (see get_tapping_term). A second tap within 200 ms repeats the tap keycode.
+#undef TAPPING_TERM
 #define TAPPING_TERM 250
 #define TAPPING_TERM_PER_KEY
 #define QUICK_TAP_TERM 200
