@@ -42,7 +42,7 @@ layers:
   - {t: Space, h: Sym}
   - Num
   - 左 クリック
-  - 右 クリック
+  - 左 クリック
   - Navi
   - {t: Space, h: Sym}
   - {t: かな, h: Num}

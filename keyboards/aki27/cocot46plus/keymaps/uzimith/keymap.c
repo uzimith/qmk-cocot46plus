@@ -84,7 +84,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
        KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                          KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, KC_BSPC,
       XXXXXXX,    HM_A,    HM_S,    HM_D,    HM_F,    KC_G,                                          KC_H,    HM_J,    HM_K,    HM_L, HM_SCLN,  KC_ENT,
       XXXXXXX,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                                          KC_N,    KC_M, KC_COMM, NAV_DOT, KC_SLSH, KC_MINS,
-                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN2,  MO_NAV, SYM_SPC, NUM_LN1, KC_RGUI,
+                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN1,  MO_NAV, SYM_SPC, NUM_LN1, KC_RGUI,
                                                                  KC_VOLD, KC_MUTE,    KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX
     ),
   [_WIN] = LAYOUT(
