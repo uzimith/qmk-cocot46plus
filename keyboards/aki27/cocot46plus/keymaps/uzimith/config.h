@@ -22,7 +22,3 @@
 #define LAYER_STATE_8BIT
 #undef RGBLIGHT_EFFECT_RAINBOW_SWIRL
 #undef RGBLIGHT_EFFECT_STATIC_GRADIENT
-
-// The keyboard rotates the sensor report by 180 degrees. On this unit the
-// cursor then moves opposite to the ball on both axes, so turn that off.
-#undef POINTING_DEVICE_ROTATION_180
