@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Port of the keymap in uzimith/zmk-keyboard-cornix (config/cornix.keymap).
 
 #include QMK_KEYBOARD_H
+#include <stdio.h>
 
 enum layer_number {
     _BASE = 0,
@@ -289,9 +290,26 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 #ifdef OLED_ENABLE
+extern uint16_t cpi_array[];
+extern uint16_t scrl_div_array[];
+extern uint16_t angle_array[];
+
+// One fixed-width, NUL-terminated name per layer, in layer order.
+static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Adj  \0Navi ";
+
+// Second OLED line: layer / cursor or scroll / CPI / scroll divider / angle.
 bool oled_task_user(void) {
+    char buf[16];
+
     render_logo();
-    oled_write_layer_state();
+    oled_write_P(PSTR(" "), false);
+    oled_write_P(layer_names + 6 * get_highest_layer(layer_state), false);
+    snprintf(buf, sizeof(buf), "/%c/%4d/%2d/%3d",
+             cocot_get_scroll_mode() ? 'S' : 'C',
+             cpi_array[cocot_config.cpi_idx],
+             scrl_div_array[cocot_config.scrl_div],
+             (int16_t)angle_array[cocot_config.rotation_angle]);
+    oled_write(buf, false);
     return false;
 }
 #endif
