@@ -1,5 +1,4 @@
 VIA_ENABLE = yes
-ENCODER_MAP_ENABLE = yes
 COMBO_ENABLE = yes
 
 # The ATmega32U4 has 28672 bytes for firmware; drop features the keymap

@@ -131,15 +131,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
-const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [_BASE]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [_WIN]      = { ENCODER_CCW_CW(_______, _______) },
-    [_SYMBOL]   = { ENCODER_CCW_CW(_______, _______) },
-    [_NUM]      = { ENCODER_CCW_CW(_______, _______) },
-    [_FUNCTION] = { ENCODER_CCW_CW(_______, _______) },
-    [_ADJUST]   = { ENCODER_CCW_CW(_______, _______) },
-    [_NAVI]     = { ENCODER_CCW_CW(_______, _______) },
-};
+// The encoder is not mapped here: QMK's default already sends volume
+// down/up, and an encoder map does not fit in the ATmega32U4.
 
 // Combos are matched against the base layer keycodes (COMBO_ONLY_FROM_LAYER).
 enum combos {
