@@ -16,3 +16,7 @@
 #define COMBO_TERM 30
 #define COMBO_ONLY_FROM_LAYER 0
 #define COMBO_SHOULD_TRIGGER
+
+// Firmware size savings.
+#define NO_ACTION_ONESHOT
+#define LAYER_STATE_8BIT
