@@ -1,0 +1,389 @@
+layout: {qmk_info_json: keymap-drawer/cocot46plus.layout.json, layout_name: LAYOUT}
+layers:
+  Base:
+  - Tab
+  - Q
+  - W
+  - E
+  - R
+  - T
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - Bksp
+  - ''
+  - {t: A, h: Ctrl}
+  - {t: S, h: Alt}
+  - {t: D, h: Cmd}
+  - {t: F, h: Shift}
+  - G
+  - H
+  - {t: J, h: Shift}
+  - {t: K, h: Cmd}
+  - {t: L, h: Alt}
+  - {t: ;, h: Ctrl}
+  - Enter
+  - ''
+  - Z
+  - X
+  - C
+  - V
+  - B
+  - N
+  - M
+  - ','
+  - {t: ., h: Navi}
+  - /
+  - '-'
+  - Cmd
+  - {t: 英数, h: Navi}
+  - {t: Space, h: Sym}
+  - Num
+  - 左 クリック
+  - 右 クリック
+  - Navi
+  - {t: Space, h: Sym}
+  - {t: かな, h: Num}
+  - Cmd
+  - {t: Mute, h: '回転:音量'}
+  Win:
+  - {t: Tab, h: Alt+Tab}
+  - &id001 {type: trans}
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - Ctrl
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  Sym:
+  - ''
+  - '!'
+  - '@'
+  - '#'
+  - $
+  - '%'
+  - ^
+  - '&'
+  - '*'
+  - (
+  - )
+  - ''
+  - ''
+  - {t: '`', h: Ctrl}
+  - Alt
+  - Cmd
+  - {t: '-', h: Shift}
+  - +
+  - '='
+  - {t: '~', h: Shift}
+  - {t: '|', h: Cmd}
+  - {t: \, h: Alt}
+  - {t: '''', h: Ctrl}
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - '"'
+  - ''''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - *id001
+  - &id002 {type: held}
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - '1'
+  - ''
+  - *id001
+  Num:
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - ''
+  - ''
+  - '*'
+  - ''
+  - ''
+  - *id001
+  - *id001
+  - {t: '1', h: Ctrl}
+  - {t: '2', h: Alt}
+  - {t: '3', h: Cmd}
+  - {t: '4', h: Shift}
+  - '5'
+  - '6'
+  - {t: '7', h: Shift}
+  - {t: '8', h: Cmd}
+  - {t: '9', h: Alt}
+  - {t: '0', h: Ctrl}
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - '-'
+  - +
+  - '='
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - ''
+  - *id001
+  Func:
+  - *id001
+  - F1
+  - F2
+  - F3
+  - F4
+  - F5
+  - F6
+  - F7
+  - F8
+  - F9
+  - F10
+  - F11
+  - *id001
+  - *id001
+  - *id001
+  - PrtSc
+  - ScrLk
+  - Pause
+  - Ins
+  - {t: Home, h: Shift}
+  - {t: PgUp, h: Cmd}
+  - *id001
+  - *id001
+  - F12
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - Del
+  - End
+  - PgDn
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - *id002
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - *id002
+  - *id001
+  - *id001
+  Adj:
+  - Boot
+  - ''
+  - ''
+  - ''
+  - ''
+  - RGB 入切
+  - Scrl 切替
+  - CPI 切替
+  - Scrl 速度
+  - 角度 -15°
+  - 角度 +15°
+  - ''
+  - Caps
+  - ''
+  - 明るさ +
+  - 彩度 +
+  - 色相 +
+  - RGB モード+
+  - Scrl 押下中
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - 明るさ -
+  - Win 切替
+  - 色相 -
+  - RGB モード-
+  - Scrl 反転
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - *id002
+  - ''
+  - ''
+  - *id002
+  - ''
+  - '4'
+  - ''
+  - *id001
+  Navi:
+  - ''
+  - 前の タブ
+  - 次の タブ
+  - Bksp
+  - Del
+  - ''
+  - *id001
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - *id001
+  - *id001
+  - 右 クリック
+  - 左 クリック
+  - *id001
+  - ←
+  - ↓
+  - ↑
+  - →
+  - Ctrl
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - *id001
+  - *id001
+  - 左 クリック
+  - 右 クリック
+  - ''
+  - ''
+  - ''
+  - ''
+  - *id002
+  - *id001
+  - *id001
+  - *id001
+  - *id001
+  - *id002
+  - *id001
+  - '5'
+  - ''
+  - *id001
+combos:
+- p: [3, 4]
+  k: '{'
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [7, 8]
+  k: '}'
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [16, 17]
+  k: (
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [18, 19]
+  k: )
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [27, 28]
+  k: '['
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [31, 32]
+  k: ']'
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [1, 2]
+  k: Esc
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [2, 3]
+  k: Tab
+  l: [Base]
+  a: top
+  o: 0.15
+- p: [15, 16]
+  k: 中Clk
+  l: [Navi]
+  a: top
+  o: 0.15
+- p: [31, 32]
+  k: 中Clk
+  l: [Navi]
+  a: top
+  o: 0.15

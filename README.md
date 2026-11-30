@@ -9,6 +9,10 @@ cocot46plus は QMK 本家に収録されていないため、設計者のフォ
 `uzimith`（Pro Micro / ATmega32U4 用、出力は `.hex`）。
 [uzimith/zmk-keyboard-cornix](https://github.com/uzimith/zmk-keyboard-cornix) の `config/cornix.keymap` を移植したものです。
 
+![キーマップ](keymap-drawer/cocot46plus.svg)
+
+図の見方: キー下段の小さい文字は長押し時の動作、青いラベルは 2 キー同時押しのコンボ、赤いキーはそのレイヤーに入るために押しているキーです。空白のキーは「下のレイヤーと同じ」か「無効」です。図は `keymap-drawer/cocot46plus.yaml` から [keymap-drawer](https://github.com/caksoylar/keymap-drawer) で生成しています（`keymap draw keymap-drawer/cocot46plus.yaml -o keymap-drawer/cocot46plus.svg`）。キーマップを変えたら YAML も手で直してください。
+
 | レイヤー | 入り方 |
 |---|---|
 | Base | — |
