@@ -299,28 +299,46 @@ extern uint16_t angle_array[];
 static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Navi \0Adj  ";
 
 #ifdef TRACKBALL_DIAG
-// Diagnostic build (keymap uzimith_diag): the second OLED line shows how far
-// the cursor has been moved on each axis and the sensor's surface quality.
-static uint16_t diag_x = 0;
-static uint16_t diag_y = 0;
+// Diagnostic build (keymap uzimith_diag). The OLED shows, instead of the logo:
+//   ID 12 01 26 E   0   sensor ID registers (expected 12 01 26) and how many
+//                       times they read back as anything else
+//   Q 12                surface quality reported by the sensor
+//   X +  123 -   45     cursor movement right / left
+//   Y +  123 -   45     cursor movement down / up
+static uint16_t diag_xp = 0, diag_xn = 0, diag_yp = 0, diag_yn = 0;
 
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    diag_x += abs(mouse_report.x);
-    diag_y += abs(mouse_report.y);
+    if (mouse_report.x > 0) diag_xp += mouse_report.x;
+    if (mouse_report.x < 0) diag_xn -= mouse_report.x;
+    if (mouse_report.y > 0) diag_yp += mouse_report.y;
+    if (mouse_report.y < 0) diag_yn -= mouse_report.y;
     return mouse_report;
 }
 
 bool oled_task_user(void) {
     static uint16_t last_read = 0;
+    static uint16_t errors    = 0;
+    static uint8_t  id[3]     = {0};
     static uint8_t  squal     = 0;
-    char            buf[21];
+    char            buf[22];
 
-    if (timer_elapsed(last_read) > 200) {
+    if (timer_elapsed(last_read) > 100) {
         last_read = timer_read();
+        id[0]     = adns5050_read_reg(0x00); // product ID
+        id[1]     = adns5050_read_reg(0x01); // revision ID
+        id[2]     = adns5050_read_reg(0x3e); // product ID 2
         squal     = adns5050_read_reg(0x05); // SQUAL
+        if (id[0] != 0x12 || id[1] != 0x01 || id[2] != 0x26) {
+            errors++;
+        }
     }
-    render_logo();
-    snprintf(buf, sizeof(buf), " X%5u Y%5u Q%3u", diag_x, diag_y, squal);
+    snprintf(buf, sizeof(buf), "ID %02X %02X %02X E%4u  ", id[0], id[1], id[2], errors);
+    oled_write_ln(buf, false);
+    snprintf(buf, sizeof(buf), "Q%3u", squal);
+    oled_write_ln(buf, false);
+    snprintf(buf, sizeof(buf), "X +%5u -%5u", diag_xp, diag_xn);
+    oled_write_ln(buf, false);
+    snprintf(buf, sizeof(buf), "Y +%5u -%5u", diag_yp, diag_yn);
     oled_write(buf, false);
     return false;
 }
