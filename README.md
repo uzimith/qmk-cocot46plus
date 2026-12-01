@@ -20,7 +20,7 @@ cocot46plus は QMK 本家に収録されていないため、設計者のフォ
 | Symbol | Space 長押し（左右） |
 | Num | 左右の親指のいちばん内側のキー長押し |
 | Function | Symbol + Num |
-| Adjust | Num + Navi（片手の Num と、反対の手の英数またはかなを同時に長押し） |
+| Adjust | Symbol + Navi（Space と、その隣の英数またはかなを同時に長押し） |
 | Navi | 左親指 LANG2（英数）長押し / 右親指 LANG1（かな）長押し / `.` 長押し |
 
 Cornix との違い:

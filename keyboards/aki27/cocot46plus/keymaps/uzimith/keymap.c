@@ -29,7 +29,7 @@ enum layer_number {
     _NUM,
     _FUNCTION, // SYMBOL + NUM
     _NAVI,
-    _ADJUST    // NUM + NAVI; must be the highest layer so it wins over both
+    _ADJUST    // SYMBOL + NAVI; must be the highest layer so it wins over both
 };
 
 enum custom_keycodes {
@@ -322,13 +322,13 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
     // Pressing symbol or number right after moving the ball: drop the
     // navigation layer unless its key is held. Otherwise it would sit on top
-    // (no scrolling) and, together with number, open the adjust layer.
+    // (no scrolling) and, together with symbol, open the adjust layer.
     if ((state & ((layer_state_t)1 << _SYMBOL | (layer_state_t)1 << _NUM)) && get_auto_mouse_key_tracker() <= 0) {
         state &= ~((layer_state_t)1 << _NAVI);
     }
 #endif
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
-    state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
+    state = update_tri_layer_state(state, _SYMBOL, _NAVI, _ADJUST);
 
     // The trackball scrolls while the symbol (space) or number layer is
     // held. Not on the navigation layer: the automatic mouse layer turns
