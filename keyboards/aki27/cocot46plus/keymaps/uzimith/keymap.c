@@ -133,13 +133,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
-// The encoder scrolls vertically. It is handled here because an encoder map
-// and mouse keys do not fit in the ATmega32U4.
+// The encoder scrolls vertically. The movement is added to the next trackball
+// report (see pointing_device_task_user); an encoder map and mouse keys do not
+// fit in the ATmega32U4.
+static int8_t encoder_scroll = 0;
+
 bool encoder_update_user(uint8_t index, bool clockwise) {
-    report_mouse_t report = pointing_device_get_report();
-    report.v = clockwise ? -1 : 1;
-    pointing_device_set_report(report);
-    pointing_device_send();
+    encoder_scroll += clockwise ? -ENCODER_SCROLL_STEP : ENCODER_SCROLL_STEP;
     return false;
 }
 
@@ -263,15 +263,58 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+#ifdef TRACKBALL_DIAG
+static uint16_t diag_xp = 0, diag_xn = 0, diag_yp = 0, diag_yn = 0;
+#endif
+
+report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
+    mouse_report.v += encoder_scroll;
+    encoder_scroll = 0;
+#ifdef TRACKBALL_DIAG
+    if (mouse_report.x > 0) diag_xp += mouse_report.x;
+    if (mouse_report.x < 0) diag_xn -= mouse_report.x;
+    if (mouse_report.y > 0) diag_yp += mouse_report.y;
+    if (mouse_report.y < 0) diag_yn -= mouse_report.y;
+#endif
+    return mouse_report;
+}
+
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
 _Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
 
 void keyboard_post_init_user(void) {
     set_auto_mouse_enable(true);
 }
+
+// Only cursor movement and mouse buttons turn the navigation layer on.
+// Scrolling does not: not with the encoder, and not with the trackball while
+// the symbol or number layer is held.
+bool auto_mouse_activation(report_mouse_t mouse_report) {
+    static int16_t moved_x = 0, moved_y = 0;
+
+    if (cocot_get_scroll_mode()) {
+        return false;
+    }
+    moved_x += mouse_report.x;
+    moved_y += mouse_report.y;
+    if (abs(moved_x) > AUTO_MOUSE_THRESHOLD || abs(moved_y) > AUTO_MOUSE_THRESHOLD) {
+        moved_x = 0;
+        moved_y = 0;
+        return true;
+    }
+    return mouse_report.buttons;
+}
 #endif
 
 layer_state_t layer_state_set_user(layer_state_t state) {
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    // Pressing symbol or number right after moving the ball: drop the
+    // navigation layer unless its key is held. Otherwise it would sit on top
+    // (no scrolling) and, together with number, open the adjust layer.
+    if ((state & ((layer_state_t)1 << _SYMBOL | (layer_state_t)1 << _NUM)) && get_auto_mouse_key_tracker() <= 0) {
+        state &= ~((layer_state_t)1 << _NAVI);
+    }
+#endif
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
 
@@ -323,15 +366,6 @@ static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Na
 //   Q 12                surface quality reported by the sensor
 //   X +  123 -   45     cursor movement right / left
 //   Y +  123 -   45     cursor movement down / up
-static uint16_t diag_xp = 0, diag_xn = 0, diag_yp = 0, diag_yn = 0;
-
-report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    if (mouse_report.x > 0) diag_xp += mouse_report.x;
-    if (mouse_report.x < 0) diag_xn -= mouse_report.x;
-    if (mouse_report.y > 0) diag_yp += mouse_report.y;
-    if (mouse_report.y < 0) diag_yn -= mouse_report.y;
-    return mouse_report;
-}
 
 bool oled_task_user(void) {
     static uint16_t last_read = 0;
