@@ -23,6 +23,8 @@
 #undef RGBLIGHT_EFFECT_RAINBOW_SWIRL
 #undef RGBLIGHT_EFFECT_STATIC_GRADIENT
 
-// Automatic mouse layer (size test).
+// Moving the trackball turns on the navigation layer (layer 5), which has
+// the mouse buttons under the home row. It turns off again shortly after
+// the ball stops.
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
 #define AUTO_MOUSE_DEFAULT_LAYER 5

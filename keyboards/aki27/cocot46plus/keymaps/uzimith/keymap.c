@@ -133,8 +133,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
-// The encoder is not mapped here: QMK's default already sends volume
-// down/up, and an encoder map does not fit in the ATmega32U4.
+// The encoder scrolls on the navigation layer and changes the volume (QMK's
+// default) everywhere else. An encoder map does not fit in the ATmega32U4.
+bool encoder_update_user(uint8_t index, bool clockwise) {
+    if (IS_LAYER_ON(_NAVI)) {
+        report_mouse_t report = pointing_device_get_report();
+        report.v = clockwise ? -1 : 1;
+        pointing_device_set_report(report);
+        pointing_device_send();
+        return false;
+    }
+    return true;
+}
 
 // Combos are matched against the base layer keycodes (COMBO_ONLY_FROM_LAYER).
 enum combos {
@@ -256,6 +266,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+_Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
+
 void keyboard_post_init_user(void) {
     set_auto_mouse_enable(true);
 }
@@ -264,10 +276,11 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
 
-    // The trackball scrolls while the symbol (space), number or navigation
-    // layer is held.
+    // The trackball scrolls while the symbol (space) or number layer is
+    // held. Not on the navigation layer: the automatic mouse layer turns
+    // that one on whenever the ball moves.
     uint8_t layer = get_highest_layer(state);
-    cocot_set_scroll_mode(layer == _SYMBOL || layer == _NUM || layer == _NAVI);
+    cocot_set_scroll_mode(layer == _SYMBOL || layer == _NUM);
 
     switch (get_highest_layer(state)) {
     case _WIN:
