@@ -260,10 +260,10 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
 
-    // The trackball scrolls while the symbol layer (space) or the number
+    // The trackball scrolls while the symbol (space), number or navigation
     // layer is held.
     uint8_t layer = get_highest_layer(state);
-    cocot_set_scroll_mode(layer == _SYMBOL || layer == _NUM);
+    cocot_set_scroll_mode(layer == _SYMBOL || layer == _NUM || layer == _NAVI);
 
     switch (get_highest_layer(state)) {
     case _WIN:
