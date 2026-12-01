@@ -60,6 +60,17 @@ jobs:
           avr-size *.hex || true
           [ ! -f .failed ] || exit 1
 
+      - name: Size report
+        run: |
+          for elf in qmk_firmware/.build/*.elf; do
+            echo "::group::Size of $(basename "$elf")"
+            avr-size -A "$elf"
+            echo "SYMBOLS-BEGIN $(basename "$elf")"
+            avr-nm --size-sort -S -r -t d "$elf"
+            echo "SYMBOLS-END"
+            echo "::endgroup::"
+          done
+
       - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:
