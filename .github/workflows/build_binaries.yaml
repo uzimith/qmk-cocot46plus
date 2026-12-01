@@ -57,6 +57,7 @@ jobs:
             echo "::endgroup::"
           done
           grep -h -A4 'Checking file size' qmk_firmware/.build/*.log* 2>/dev/null || true
+          avr-size *.hex || true
           [ ! -f .failed ] || exit 1
 
       - name: Upload binaries

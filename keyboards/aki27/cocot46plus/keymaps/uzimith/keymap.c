@@ -256,6 +256,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+void keyboard_post_init_user(void) {
+    set_auto_mouse_enable(true);
+}
+
 layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _NUM, _NAVI, _ADJUST);
