@@ -47,7 +47,7 @@ layers:
   - {t: Space, h: Sym}
   - {t: かな, h: Num}
   - Cmd
-  - {t: Mute, h: '回転:音量'}
+  - {t: Mute, h: '回転:Scrl'}
   Win:
   - {t: Tab, h: Alt+Tab}
   - &id001 {type: trans}

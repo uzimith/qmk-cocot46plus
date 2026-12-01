@@ -133,17 +133,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
-// The encoder scrolls on the navigation layer and changes the volume (QMK's
-// default) everywhere else. An encoder map does not fit in the ATmega32U4.
+// The encoder scrolls vertically. It is handled here because an encoder map
+// and mouse keys do not fit in the ATmega32U4.
 bool encoder_update_user(uint8_t index, bool clockwise) {
-    if (IS_LAYER_ON(_NAVI)) {
-        report_mouse_t report = pointing_device_get_report();
-        report.v = clockwise ? -1 : 1;
-        pointing_device_set_report(report);
-        pointing_device_send();
-        return false;
-    }
-    return true;
+    report_mouse_t report = pointing_device_get_report();
+    report.v = clockwise ? -1 : 1;
+    pointing_device_set_report(report);
+    pointing_device_send();
+    return false;
 }
 
 // Combos are matched against the base layer keycodes (COMBO_ONLY_FROM_LAYER).
