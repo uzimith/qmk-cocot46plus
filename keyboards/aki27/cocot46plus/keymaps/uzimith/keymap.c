@@ -263,11 +263,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
 _Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
 
 void keyboard_post_init_user(void) {
     set_auto_mouse_enable(true);
 }
+#endif
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
@@ -359,19 +361,39 @@ bool oled_task_user(void) {
     return false;
 }
 #else
+// Writes "/" and then a number, right-aligned to `width` characters. Done by
+// hand because pulling in printf costs more flash than the ATmega32U4 has left.
+static void oled_write_field(int16_t value, uint8_t width) {
+    char     buf[7];
+    uint8_t  i        = sizeof(buf) - 1;
+    bool     negative = value < 0;
+    uint16_t v        = negative ? -value : value;
+
+    buf[i] = '\0';
+    do {
+        buf[--i] = '0' + v % 10;
+        v /= 10;
+    } while (v);
+    if (negative) {
+        buf[--i] = '-';
+    }
+    while (sizeof(buf) - 1 - i < width) {
+        buf[--i] = ' ';
+    }
+    oled_write_char('/', false);
+    oled_write(buf + i, false);
+}
+
 // Second OLED line: layer / cursor or scroll / CPI / scroll divider / angle.
 bool oled_task_user(void) {
-    char buf[16];
-
     render_logo();
-    oled_write_P(PSTR(" "), false);
+    oled_write_char(' ', false);
     oled_write_P(layer_names + 6 * get_highest_layer(layer_state), false);
-    snprintf(buf, sizeof(buf), "/%c/%4d/%2d/%3d",
-             cocot_get_scroll_mode() ? 'S' : 'C',
-             cpi_array[cocot_config.cpi_idx],
-             scrl_div_array[cocot_config.scrl_div],
-             (int16_t)angle_array[cocot_config.rotation_angle]);
-    oled_write(buf, false);
+    oled_write_char('/', false);
+    oled_write_char(cocot_get_scroll_mode() ? 'S' : 'C', false);
+    oled_write_field(cpi_array[cocot_config.cpi_idx], 4);
+    oled_write_field(scrl_div_array[cocot_config.scrl_div], 2);
+    oled_write_field((int16_t)angle_array[cocot_config.rotation_angle], 3);
     return false;
 }
 #endif // TRACKBALL_DIAG
