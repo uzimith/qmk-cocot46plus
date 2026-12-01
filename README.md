@@ -18,10 +18,10 @@ cocot46plus は QMK 本家に収録されていないため、設計者のフォ
 | Base | — |
 | Win | Adjust レイヤーの `C` の位置でトグル。左親指の GUI が CTRL になり、CTRL+TAB でアプリ切り替え |
 | Symbol | Space 長押し（左右） |
-| Num | 左親指の内側キー長押し / 右親指 LANG1 長押し |
+| Num | 左右の親指のいちばん内側のキー長押し |
 | Function | Symbol + Num |
-| Adjust | Num + Navi（左右の親指内側キーを同時押し） |
-| Navi | 左親指 LANG2 長押し / 右親指の内側キー長押し / `.` 長押し |
+| Adjust | Num + Navi（片手の Num と、反対の手の英数またはかなを同時に長押し） |
+| Navi | 左親指 LANG2（英数）長押し / 右親指 LANG1（かな）長押し / `.` 長押し |
 
 Cornix との違い:
 

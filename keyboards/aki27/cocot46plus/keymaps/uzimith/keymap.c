@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
 #include <stdlib.h>
+#include "version.h"
 
 enum layer_number {
     _BASE = 0,
@@ -71,10 +72,9 @@ enum custom_keycodes {
 // Thumbs
 #define NAV_LN2 LT(_NAVI, KC_LNG2)
 #define SYM_SPC LT(_SYMBOL, KC_SPC)
-#define NUM_LN1 LT(_NUM, KC_LNG1)
+#define NAV_LN1 LT(_NAVI, KC_LNG1)
 #define NAV_DOT LT(_NAVI, KC_DOT)
 #define MO_NUM  MO(_NUM)
-#define MO_NAV  MO(_NAVI)
 
 #define TAB_PRV C(S(KC_TAB))
 #define TAB_NXT C(KC_TAB)
@@ -84,7 +84,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
        KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                          KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, KC_BSPC,
       XXXXXXX,    HM_A,    HM_S,    HM_D,    HM_F,    KC_G,                                          KC_H,    HM_J,    HM_K,    HM_L, HM_SCLN,  KC_ENT,
       XXXXXXX,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                                          KC_N,    KC_M, KC_COMM, NAV_DOT, KC_SLSH, KC_MINS,
-                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN1,  MO_NAV, SYM_SPC, NUM_LN1, KC_RGUI,
+                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN1,  MO_NUM, SYM_SPC, NAV_LN1, KC_RGUI,
                                                                  KC_VOLD, KC_MUTE,    KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX
     ),
   [_WIN] = LAYOUT(
@@ -276,12 +276,28 @@ report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
 }
 #endif
 
+// VIA keeps the keymap in EEPROM and only replaces it with the one compiled
+// in when the build date changes. Reset it after every new build instead, so
+// a keymap change flashed on the same day takes effect without a manual
+// EEPROM reset. (Changes made in Remap/VIA are lost on each flash either way.)
+static uint32_t build_stamp(void) {
+    const char *p = QMK_BUILDDATE; // "2026-12-01-17:27:00"
+    return ((uint32_t)p[9] << 24) | ((uint32_t)p[12] << 16) | ((uint32_t)p[15] << 8) | (uint32_t)p[18] | ((uint32_t)(p[14] & 0x0F) << 4) | ((uint32_t)(p[17] & 0x0F) << 12);
+}
+
+void keyboard_post_init_user(void) {
+    if (eeconfig_read_user() != build_stamp()) {
+        eeconfig_update_user(build_stamp());
+        dynamic_keymap_reset();
+    }
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    set_auto_mouse_enable(true);
+#endif
+}
+
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
 _Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
 
-void keyboard_post_init_user(void) {
-    set_auto_mouse_enable(true);
-}
 
 // Only cursor movement and mouse buttons turn the navigation layer on, not
 // scrolling with the trackball while the symbol or number layer is held.
