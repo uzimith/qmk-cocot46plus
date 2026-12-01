@@ -138,8 +138,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // fit in the ATmega32U4.
 static int8_t encoder_scroll = 0;
 
+#ifdef TRACKBALL_DIAG
+static int16_t diag_encoder = 0; // detents seen: clockwise minus counterclockwise
+#endif
+
 bool encoder_update_user(uint8_t index, bool clockwise) {
     encoder_scroll += clockwise ? -ENCODER_SCROLL_STEP : ENCODER_SCROLL_STEP;
+#ifdef TRACKBALL_DIAG
+    diag_encoder += clockwise ? 1 : -1;
+#endif
     return false;
 }
 
@@ -363,7 +370,8 @@ static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Na
 // Diagnostic build (keymap uzimith_diag). The OLED shows, instead of the logo:
 //   ID 12 01 26 E   0   sensor ID registers (expected 12 01 26) and how many
 //                       times they read back as anything else
-//   Q 12                surface quality reported by the sensor
+//   Q 12  ENC    3      surface quality reported by the sensor; encoder
+//                       detents seen (clockwise minus counterclockwise)
 //   X +  123 -   45     cursor movement right / left
 //   Y +  123 -   45     cursor movement down / up
 
@@ -386,7 +394,7 @@ bool oled_task_user(void) {
     }
     snprintf(buf, sizeof(buf), "ID %02X %02X %02X E%4u  ", id[0], id[1], id[2], errors);
     oled_write_ln(buf, false);
-    snprintf(buf, sizeof(buf), "Q%3u", squal);
+    snprintf(buf, sizeof(buf), "Q%3u  ENC%5d", squal, diag_encoder);
     oled_write_ln(buf, false);
     snprintf(buf, sizeof(buf), "X +%5u -%5u", diag_xp, diag_xn);
     oled_write_ln(buf, false);
