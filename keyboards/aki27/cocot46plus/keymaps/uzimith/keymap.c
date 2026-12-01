@@ -133,22 +133,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
-// The encoder scrolls vertically. The movement is added to the next trackball
-// report (see pointing_device_task_user); an encoder map and mouse keys do not
-// fit in the ATmega32U4.
-static int8_t encoder_scroll = 0;
-
+// The encoder is not mapped here: QMK's default already sends volume
+// down/up, and an encoder map does not fit in the ATmega32U4.
 #ifdef TRACKBALL_DIAG
 static int16_t diag_encoder = 0; // detents seen: clockwise minus counterclockwise
-#endif
 
 bool encoder_update_user(uint8_t index, bool clockwise) {
-    encoder_scroll += clockwise ? -ENCODER_SCROLL_STEP : ENCODER_SCROLL_STEP;
-#ifdef TRACKBALL_DIAG
     diag_encoder += clockwise ? 1 : -1;
-#endif
-    return false;
+    return true;
 }
+#endif
 
 // Combos are matched against the base layer keycodes (COMBO_ONLY_FROM_LAYER).
 enum combos {
@@ -272,19 +266,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 #ifdef TRACKBALL_DIAG
 static uint16_t diag_xp = 0, diag_xn = 0, diag_yp = 0, diag_yn = 0;
-#endif
 
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    mouse_report.v += encoder_scroll;
-    encoder_scroll = 0;
-#ifdef TRACKBALL_DIAG
     if (mouse_report.x > 0) diag_xp += mouse_report.x;
     if (mouse_report.x < 0) diag_xn -= mouse_report.x;
     if (mouse_report.y > 0) diag_yp += mouse_report.y;
     if (mouse_report.y < 0) diag_yn -= mouse_report.y;
-#endif
     return mouse_report;
 }
+#endif
 
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
 _Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
@@ -293,9 +283,8 @@ void keyboard_post_init_user(void) {
     set_auto_mouse_enable(true);
 }
 
-// Only cursor movement and mouse buttons turn the navigation layer on.
-// Scrolling does not: not with the encoder, and not with the trackball while
-// the symbol or number layer is held.
+// Only cursor movement and mouse buttons turn the navigation layer on, not
+// scrolling with the trackball while the symbol or number layer is held.
 bool auto_mouse_activation(report_mouse_t mouse_report) {
     static int16_t moved_x = 0, moved_y = 0;
 

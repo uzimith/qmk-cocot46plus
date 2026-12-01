@@ -28,6 +28,3 @@
 // the ball stops.
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
 #define AUTO_MOUSE_DEFAULT_LAYER 5
-
-// Wheel steps sent per encoder detent.
-#define ENCODER_SCROLL_STEP 3
