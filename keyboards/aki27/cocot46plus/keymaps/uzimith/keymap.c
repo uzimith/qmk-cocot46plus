@@ -71,8 +71,7 @@ enum custom_keycodes {
 #define HM_PGUP RGUI_T(KC_PGUP)
 
 // Thumbs
-#define SYM_LN2 LT(_SYMBOL, KC_LNG2)
-#define NAV_SPC LT(_NAVI, KC_SPC)
+#define NAV_LN2 LT(_NAVI, KC_LNG2)
 #define SYM_SPC LT(_SYMBOL, KC_SPC)
 #define NAV_LN1 LT(_NAVI, KC_LNG1)
 #define NAV_DOT LT(_NAVI, KC_DOT)
@@ -86,7 +85,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
        KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                                          KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, KC_BSPC,
       XXXXXXX,    HM_A,    HM_S,    HM_D,    HM_F,    KC_G,                                          KC_H,    HM_J,    HM_K,    HM_L, HM_SCLN,  KC_ENT,
       XXXXXXX,    HM_Z,    KC_X,    KC_C,    KC_V,    KC_B,                                          KC_N,    KC_M, KC_COMM, NAV_DOT, KC_SLSH, KC_MINS,
-                        KC_LGUI, SYM_LN2, NAV_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN1,  MO_NUM, SYM_SPC, NAV_LN1, KC_RGUI,
+                        KC_LGUI, NAV_LN2, SYM_SPC,  MO_NUM, KC_MS_BTN1,             KC_MS_BTN1,  MO_NUM, SYM_SPC, NAV_LN1, KC_RGUI,
                                                                  KC_VOLD, KC_MUTE,    KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX
     ),
   [_WIN] = LAYOUT(
