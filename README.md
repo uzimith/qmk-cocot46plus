@@ -19,7 +19,7 @@ cocot46plus は QMK 本家に収録されていないため、設計者のフォ
 | Win | Adjust レイヤーの `C` の位置でトグル。左親指の GUI が CTRL になり、CTRL+TAB でアプリ切り替え |
 | Symbol | Space 長押し（左右） |
 | Num | 左右の親指のいちばん内側のキー長押し |
-| Function | Symbol + Num / 左右の Space を同時に長押し |
+| Function | Symbol + Num |
 | Adjust | Symbol + Navi（Space と、その隣の英数またはかなを同時に長押し） |
 | Navi | 左親指 LANG2（英数）長押し / 右親指 LANG1（かな）長押し / `.` 長押し |
 

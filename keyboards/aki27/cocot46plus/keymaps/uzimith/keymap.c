@@ -231,24 +231,8 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     return IS_QK_LAYER_TAP(keycode);
 }
 
-// Holding both space keys (symbol on each thumb) opens the function layer,
-// like symbol + number. Bit 0: left space held, bit 1: right space held.
-static uint8_t sym_held = 0;
-
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case SYM_SPC:
-            if (!record->tap.count) {
-                uint8_t side = record->event.key.row < MATRIX_ROWS / 2 ? 1 : 2;
-                if (record->event.pressed) {
-                    sym_held |= side;
-                } else {
-                    sym_held &= ~side;
-                }
-                layer_state_set(layer_state);
-            }
-            return true;
-
         case HM_TILD:
         case HM_PIPE:
             // Mod-taps cannot carry a shifted keycode, so send it by hand.
@@ -362,14 +346,6 @@ bool auto_mouse_activation(report_mouse_t mouse_report) {
 }
 #endif
 
-// Both space keys turn the same symbol layer on and off, so releasing one of
-// them turns it off while the other is still held. Turn it back on.
-void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (keycode == SYM_SPC && !record->event.pressed && !record->tap.count && sym_held) {
-        layer_on(_SYMBOL);
-    }
-}
-
 layer_state_t layer_state_set_user(layer_state_t state) {
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
     // Pressing symbol or number right after moving the ball: drop the
@@ -379,11 +355,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
         state &= ~((layer_state_t)1 << _NAVI);
     }
 #endif
-    if ((IS_LAYER_ON_STATE(state, _SYMBOL) && IS_LAYER_ON_STATE(state, _NUM)) || sym_held == 3) {
-        state |= (layer_state_t)1 << _FUNCTION;
-    } else {
-        state &= ~((layer_state_t)1 << _FUNCTION);
-    }
+    state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _SYMBOL, _NAVI, _ADJUST);
 
     // The trackball scrolls while the symbol (space) or number layer is
