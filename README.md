@@ -39,6 +39,20 @@ Cornix との違い:
 
 push すると `.github/workflows/build_binaries.yaml` がビルドし、Releases の `latest` に `.hex` を公開します。
 
+### 書き込み（macOS）
+
+`flash.sh` が最新の `.hex` を Releases からダウンロードし、ブートローダーに入ったのを待って avrdude で書き込みます。
+
+```bash
+brew install avrdude
+```
+
+```bash
+./flash.sh
+```
+
+「リセットボタンを素早く 2 回押してください」と出たら、リセットボタンを 2 回押すか、Adjust レイヤーの Boot キーを押します。手元の `.hex` を書き込むときは `./flash.sh ファイル名.hex` です。
+
 ### ローカル
 
 ```bash
