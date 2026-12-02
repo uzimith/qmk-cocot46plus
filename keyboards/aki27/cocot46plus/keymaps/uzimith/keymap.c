@@ -65,6 +65,10 @@ enum custom_keycodes {
 #define HM_9    RALT_T(KC_9)
 #define HM_0    RCTL_T(KC_0)
 
+// Navigation layer: the home row mods stay available, with the clicks as taps
+#define HM_RCLK LGUI_T(KC_MS_BTN2)
+#define HM_LCLK LSFT_T(KC_MS_BTN1)
+
 // Function layer
 #define HM_HOME RSFT_T(KC_HOME)
 #define HM_PGUP RGUI_T(KC_PGUP)
@@ -126,7 +130,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
   [_NAVI] = LAYOUT(
       XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-      XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
+      XXXXXXX, _______, _______, HM_RCLK, HM_LCLK, _______,                                       KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
                         XXXXXXX, _______, _______, _______, KC_MS_BTN2,             KC_MS_BTN2, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
