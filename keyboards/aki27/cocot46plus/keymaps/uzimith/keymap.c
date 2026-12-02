@@ -133,7 +133,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
       XXXXXXX, _______, _______, HM_RCLK, HM_LCLK, _______,                                       KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
-                        XXXXXXX, _______, _______, _______, KC_MS_BTN2,             KC_MS_BTN2, _______, _______,    KC_5, XXXXXXX,
+                        XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
     )
 };
@@ -312,6 +312,13 @@ void keyboard_post_init_user(void) {
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
 _Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
 
+
+// The click keys on the navigation layer are mod-taps, which the automatic
+// mouse layer does not count as mouse keys: tapping one would turn the layer
+// off, and the second click of a double click would type a letter.
+bool is_mouse_record_user(uint16_t keycode, keyrecord_t *record) {
+    return keycode == HM_RCLK || keycode == HM_LCLK;
+}
 
 // Only cursor movement and mouse buttons turn the navigation layer on.
 // Scrolling does not: not with the encoder, and not with the trackball while
