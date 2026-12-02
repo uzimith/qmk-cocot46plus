@@ -320,8 +320,8 @@ layers:
   - 進む
   - *id001
   - *id001
-  - PgUp
   - PgDn
+  - PgUp
   - ''
   - ''
   - ''
