@@ -30,4 +30,4 @@
 #define AUTO_MOUSE_DEFAULT_LAYER 5
 
 // Wheel steps sent per encoder detent.
-#define ENCODER_SCROLL_STEP 1
+#define ENCODER_SCROLL_STEP 3
