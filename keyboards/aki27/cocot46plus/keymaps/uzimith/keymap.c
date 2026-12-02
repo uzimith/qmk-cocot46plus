@@ -132,7 +132,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [_NAVI] = LAYOUT(
       XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
       XXXXXXX, _______, _______, HM_RCLK, HM_LCLK, _______,                                       KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, _______, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
                         XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
     )
@@ -320,7 +320,8 @@ bool is_mouse_record_user(uint16_t keycode, keyrecord_t *record) {
     return keycode == HM_RCLK || keycode == HM_LCLK;
 }
 
-// Only cursor movement and mouse buttons turn the navigation layer on.
+// Only cursor movement and mouse buttons turn the navigation layer on, and
+// a held modifier keeps it on.
 // Scrolling does not: not with the encoder, and not with the trackball while
 // the symbol or number layer is held.
 bool auto_mouse_activation(report_mouse_t mouse_report) {
@@ -328,6 +329,11 @@ bool auto_mouse_activation(report_mouse_t mouse_report) {
 
     if (cocot_get_scroll_mode()) {
         return false;
+    }
+    // Holding a home row mod (for Cmd+click, Shift+click...) keeps the layer
+    // on, so D and F stay clicks even when the ball rests for a while.
+    if (get_mods() && layer_state_is(_NAVI)) {
+        return true;
     }
     moved_x += mouse_report.x;
     moved_y += mouse_report.y;
