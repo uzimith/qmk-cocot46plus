@@ -320,8 +320,8 @@ layers:
   - 進む
   - *id001
   - *id001
-  - 左 クリック
-  - 右 クリック
+  - PgUp
+  - PgDn
   - ''
   - ''
   - ''
@@ -378,11 +378,6 @@ combos:
   a: top
   o: 0.15
 - p: [15, 16]
-  k: 中Clk
-  l: [Navi]
-  a: top
-  o: 0.15
-- p: [31, 32]
   k: 中Clk
   l: [Navi]
   a: top

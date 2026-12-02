@@ -128,7 +128,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [_NAVI] = LAYOUT(
       XXXXXXX, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
       XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
-      XXXXXXX, _______, XXXXXXX, KC_MS_BTN4, KC_MS_BTN5, _______,                                 _______, KC_MS_BTN1, KC_MS_BTN2, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, _______, XXXXXXX, KC_MS_BTN4, KC_MS_BTN5, _______,                                 _______, KC_PGUP, KC_PGDN, XXXXXXX, XXXXXXX, XXXXXXX,
                         XXXXXXX, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
     )
@@ -160,8 +160,7 @@ enum combos {
     CB_RBRC,
     CB_ESC,
     CB_TAB,
-    CB_MCLK_L, // first combo that is only active on the navigation layer
-    CB_MCLK_R
+    CB_MCLK_L  // only active on the navigation layer
 };
 
 const uint16_t PROGMEM cb_lcbr[]   = {KC_E, KC_R, COMBO_END};
@@ -173,7 +172,6 @@ const uint16_t PROGMEM cb_rbrc[]   = {KC_M, KC_COMM, COMBO_END};
 const uint16_t PROGMEM cb_esc[]    = {KC_Q, KC_W, COMBO_END};
 const uint16_t PROGMEM cb_tab[]    = {KC_W, KC_E, COMBO_END};
 const uint16_t PROGMEM cb_mclk_l[] = {HM_D, HM_F, COMBO_END};
-const uint16_t PROGMEM cb_mclk_r[] = {KC_M, KC_COMM, COMBO_END};
 
 combo_t key_combos[] = {
     [CB_LCBR]   = COMBO(cb_lcbr, KC_LCBR),
@@ -185,7 +183,6 @@ combo_t key_combos[] = {
     [CB_ESC]    = COMBO(cb_esc, KC_ESC),
     [CB_TAB]    = COMBO(cb_tab, KC_TAB),
     [CB_MCLK_L] = COMBO(cb_mclk_l, KC_MS_BTN3),
-    [CB_MCLK_R] = COMBO(cb_mclk_r, KC_MS_BTN3),
 };
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
