@@ -38,8 +38,8 @@ layers:
   - /
   - '-'
   - Cmd
-  - {t: 英数, h: Navi}
-  - {t: Space, h: Sym}
+  - {t: 英数, h: Sym}
+  - {t: Space, h: Navi}
   - Num
   - 左 クリック
   - 左 クリック
@@ -134,8 +134,8 @@ layers:
   - ''
   - ''
   - ''
-  - *id001
   - &id002 {type: held}
+  - *id001
   - *id001
   - *id001
   - *id001
@@ -230,8 +230,8 @@ layers:
   - *id001
   - *id001
   - *id001
-  - *id001
   - *id002
+  - *id001
   - *id002
   - *id001
   - *id001
@@ -326,8 +326,8 @@ layers:
   - ''
   - ''
   - ''
-  - *id002
   - *id001
+  - *id002
   - *id001
   - *id001
   - *id001
