@@ -315,7 +315,7 @@ layers:
   - ''
   - ''
   - *id001
-  - ''
+  - 中 クリック
   - 戻る
   - 進む
   - *id001
@@ -378,7 +378,7 @@ combos:
   a: top
   o: 0.15
 - p: [15, 16]
-  k: 中Clk
-  l: [Navi]
+  k: Scrl
+  l: [Base, Navi]
   a: top
   o: 0.15
