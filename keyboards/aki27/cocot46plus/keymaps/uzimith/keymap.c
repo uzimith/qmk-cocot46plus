@@ -29,6 +29,7 @@ enum layer_number {
     _NUM,
     _FUNCTION, // SYMBOL + NUM
     _NAVI,
+    _MOUSE,    // automatic mouse layer: on while the trackball moves
     _ADJUST    // SYMBOL + NAVI; must be the highest layer so it wins over both
 };
 
@@ -129,8 +130,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [_NAVI] = LAYOUT(
       _______, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
       XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
-      XXXXXXX, _______, KC_MS_BTN3, KC_MS_BTN4, KC_MS_BTN5, _______,                              _______, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, _______, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, XXXXXXX,
                         _______, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
+                                                                 _______, _______,    _______, _______, _______, _______
+    ),
+  // Only the mouse keys; everything else falls through, so typing and
+  // shortcuts work as usual right after moving the ball.
+  [_MOUSE] = LAYOUT(
+      _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+      _______, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 _______, _______, _______, _______, _______, _______,
+      _______, _______, KC_MS_BTN3, KC_MS_BTN4, KC_MS_BTN5, _______,                              _______, _______, _______, _______, _______, _______,
+                        _______, _______, _______, _______,    _______,                _______, _______, _______, _______, _______,
                                                                  _______, _______,    _______, _______, _______, _______
     )
 };
@@ -161,7 +171,7 @@ enum combos {
     CB_RBRC,
     CB_ESC,
     CB_TAB,
-    CB_SCROLL  // also active on the navigation layer
+    CB_SCROLL  // also active on the navigation and mouse layers
 };
 
 const uint16_t PROGMEM cb_lcbr[]   = {KC_E, KC_R, COMBO_END};
@@ -192,7 +202,7 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
     uint8_t layer = get_highest_layer(layer_state);
-    if (combo_index == CB_SCROLL && layer == _NAVI) {
+    if (combo_index == CB_SCROLL && (layer == _NAVI || layer == _MOUSE)) {
         return true;
     }
     return layer <= _WIN;
@@ -208,12 +218,28 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
 static bool     hrm_idle     = true;
 static uint16_t last_press   = 0;
 static bool     alt_tab_held = false;
+static uint8_t  mod_taps_down = 0; // home row mods physically held, decided or not
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (IS_QK_MOD_TAP(keycode)) {
+        if (record->event.pressed) {
+            mod_taps_down++;
+        } else if (mod_taps_down) {
+            mod_taps_down--;
+        }
+    }
     if (record->event.pressed) {
         if (IS_QK_MOD_TAP(keycode)) {
             hrm_idle = TIMER_DIFF_16(record->event.time, last_press) >= HRM_PRIOR_IDLE;
         }
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+        // A shortcut right after moving the ball (Cmd+C, Shift+F...): with a
+        // modifier held, the mouse layer steps aside so the key types what
+        // it says. Click with the thumb button to add a modifier to a click.
+        else if (layer_state_is(_MOUSE) && (get_mods() || mod_taps_down)) {
+            layer_off(_MOUSE);
+        }
+#endif
         last_press = record->event.time;
     }
     return true;
@@ -317,23 +343,16 @@ void keyboard_post_init_user(void) {
 }
 
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-_Static_assert(_NAVI == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the navigation layer");
+_Static_assert(_MOUSE == AUTO_MOUSE_DEFAULT_LAYER, "AUTO_MOUSE_DEFAULT_LAYER must be the mouse layer");
 
-
-// Only cursor movement and mouse buttons turn the navigation layer on, and
-// a held modifier keeps it on.
-// Scrolling does not: not with the encoder, and not with the trackball while
-// the symbol or number layer is held.
+// Only cursor movement and mouse buttons turn the mouse layer on. Scrolling
+// does not: not with the encoder, and not with the trackball while the
+// symbol or number layer is held.
 bool auto_mouse_activation(report_mouse_t mouse_report) {
     static int16_t moved_x = 0, moved_y = 0;
 
     if (cocot_get_scroll_mode()) {
         return false;
-    }
-    // Holding a home row mod (for Cmd+click, Shift+click...) keeps the layer
-    // on, so the clicks stay on D and F even when the ball rests for a while.
-    if (get_mods() && layer_state_is(_NAVI)) {
-        return true;
     }
     moved_x += mouse_report.x;
     moved_y += mouse_report.y;
@@ -348,19 +367,18 @@ bool auto_mouse_activation(report_mouse_t mouse_report) {
 
 layer_state_t layer_state_set_user(layer_state_t state) {
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-    // Pressing symbol or number right after moving the ball: drop the
-    // navigation layer unless its key is held. Otherwise it would sit on top
-    // (no scrolling) and, together with symbol, open the adjust layer.
+    // Pressing symbol or number right after moving the ball: drop the mouse
+    // layer unless a mouse button is held. Otherwise it would sit on top and
+    // keep the trackball from scrolling.
     if ((state & ((layer_state_t)1 << _SYMBOL | (layer_state_t)1 << _NUM)) && get_auto_mouse_key_tracker() <= 0) {
-        state &= ~((layer_state_t)1 << _NAVI);
+        state &= ~((layer_state_t)1 << _MOUSE);
     }
 #endif
     state = update_tri_layer_state(state, _SYMBOL, _NUM, _FUNCTION);
     state = update_tri_layer_state(state, _SYMBOL, _NAVI, _ADJUST);
 
     // The trackball scrolls while the symbol (space) or number layer is
-    // held. Not on the navigation layer: the automatic mouse layer turns
-    // that one on whenever the ball moves.
+    // held.
     uint8_t layer = get_highest_layer(state);
     cocot_set_scroll_mode(scroll_held || layer == _SYMBOL || layer == _NUM);
 
@@ -383,6 +401,9 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     case _NAVI:
         rgblight_sethsv_range(HSV_GREEN, 0, 2);
         break;
+    case _MOUSE:
+        rgblight_sethsv_range(HSV_PURPLE, 0, 2);
+        break;
     default:
         rgblight_sethsv_range(0, 0, 0, 0, 2);
         break;
@@ -397,7 +418,7 @@ extern uint16_t scrl_div_array[];
 extern uint16_t angle_array[];
 
 // One fixed-width, NUL-terminated name per layer, in layer order.
-static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Navi \0Adj  ";
+static const char PROGMEM layer_names[] = "Base \0Win  \0Sym  \0Num  \0Func \0Navi \0Mouse\0Adj  ";
 
 #ifdef TRACKBALL_DIAG
 // Diagnostic build (keymap uzimith_diag). The OLED shows, instead of the logo:

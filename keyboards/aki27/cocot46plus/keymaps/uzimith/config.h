@@ -27,11 +27,16 @@
 #undef RGBLIGHT_EFFECT_RAINBOW_SWIRL
 #undef RGBLIGHT_EFFECT_STATIC_GRADIENT
 
-// Moving the trackball turns on the navigation layer (layer 5), which has
-// the mouse buttons under the home row. It turns off again shortly after
-// the ball stops.
+// Moving the trackball turns on the mouse layer (layer 6), which has the
+// mouse buttons under the left hand. It turns off again shortly after the
+// ball stops.
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
-#define AUTO_MOUSE_DEFAULT_LAYER 5
+#define AUTO_MOUSE_DEFAULT_LAYER 6
+
+// One more layer than the keyboard's 7. LAYER_STATE_8BIT allows 8 at most,
+// and 8 layers fill the ATmega32U4's EEPROM nearly to the end.
+#undef DYNAMIC_KEYMAP_LAYER_COUNT
+#define DYNAMIC_KEYMAP_LAYER_COUNT 8
 
 // Wheel steps sent per encoder detent.
 #define ENCODER_SCROLL_STEP 3
