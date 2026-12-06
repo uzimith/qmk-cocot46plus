@@ -20,7 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
 #include <stdlib.h>
-#include "version.h"
 
 enum layer_number {
     _BASE = 0,
@@ -326,20 +325,7 @@ report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
     return mouse_report;
 }
 
-// VIA keeps the keymap in EEPROM and only replaces it with the one compiled
-// in when the build date changes. Reset it after every new build instead, so
-// a keymap change flashed on the same day takes effect without a manual
-// EEPROM reset. (Changes made in Remap/VIA are lost on each flash either way.)
-static uint32_t build_stamp(void) {
-    const char *p = QMK_BUILDDATE; // "2026-12-01-17:27:00"
-    return ((uint32_t)p[9] << 24) | ((uint32_t)p[12] << 16) | ((uint32_t)p[15] << 8) | (uint32_t)p[18] | ((uint32_t)(p[14] & 0x0F) << 4) | ((uint32_t)(p[17] & 0x0F) << 12);
-}
-
 void keyboard_post_init_user(void) {
-    if (eeconfig_read_user() != build_stamp()) {
-        eeconfig_update_user(build_stamp());
-        dynamic_keymap_reset();
-    }
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
     set_auto_mouse_enable(true);
 #endif

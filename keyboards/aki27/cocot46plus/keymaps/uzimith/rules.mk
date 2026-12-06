@@ -1,4 +1,6 @@
-VIA_ENABLE = yes
+# No VIA/Remap: its EEPROM keymap has no room for 8 layers on the ATmega32U4,
+# and leaving it out frees flash. The keymap lives in keymap.c only.
+VIA_ENABLE = no
 COMBO_ENABLE = yes
 
 # The ATmega32U4 has 28672 bytes for firmware; drop features the keymap

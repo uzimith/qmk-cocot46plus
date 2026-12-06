@@ -33,10 +33,7 @@
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
 #define AUTO_MOUSE_DEFAULT_LAYER 6
 
-// One more layer than the keyboard's 7. LAYER_STATE_8BIT allows 8 at most,
-// and 8 layers fill the ATmega32U4's EEPROM nearly to the end.
-#undef DYNAMIC_KEYMAP_LAYER_COUNT
-#define DYNAMIC_KEYMAP_LAYER_COUNT 8
+// 8 layers, the most LAYER_STATE_8BIT allows.
 
 // Wheel steps sent per encoder detent.
 #define ENCODER_SCROLL_STEP 3
