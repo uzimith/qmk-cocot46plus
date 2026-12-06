@@ -36,7 +36,7 @@ enum layer_number {
 enum custom_keycodes {
     CTL_TAB = SAFE_RANGE, // TAB; with WIN_LCTL held, switches apps with ALT+TAB
     WIN_LCTL,             // LCTRL that also releases the ALT held by CTL_TAB
-    SCRL_HLD              // trackball scrolls while held (D+F combo)
+    SCRL_HLD              // trackball scrolls while held (D+F and J+K combos)
 };
 
 // Home row mods
@@ -129,8 +129,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
   [_NAVI] = LAYOUT(
       _______, TAB_PRV, TAB_NXT, KC_BSPC,  KC_DEL, XXXXXXX,                                       _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-      XXXXXXX, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
-      XXXXXXX, _______, XXXXXXX, XXXXXXX, XXXXXXX, _______,                                       _______, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, _______,                                       KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, KC_RCTL, XXXXXXX,
+      XXXXXXX, _______, KC_PGDN, KC_PGUP, XXXXXXX, _______,                                       _______, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, XXXXXXX,
                         _______, _______, _______, _______,    _______,                _______, _______, _______,    KC_5, XXXXXXX,
                                                                  _______, _______,    _______, _______, _______, _______
     ),
@@ -138,8 +138,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // shortcuts work as usual right after moving the ball.
   [_MOUSE] = LAYOUT(
       _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
-      _______, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 _______, _______, _______, _______, _______, _______,
-      _______, _______, KC_MS_BTN3, KC_MS_BTN4, KC_MS_BTN5, _______,                              _______, _______, _______, _______, _______, _______,
+      _______, _______, _______, KC_MS_BTN2, KC_MS_BTN1, _______,                                 _______, KC_MS_BTN1, KC_MS_BTN2, _______, _______, _______,
+      _______, _______, KC_MS_BTN3, KC_MS_BTN4, KC_MS_BTN5, _______,                              _______, KC_MS_BTN5, KC_MS_BTN4, KC_MS_BTN3, _______, _______,
                         _______, _______, _______, _______,    _______,                _______, _______, _______, _______, _______,
                                                                  _______, _______,    _______, _______, _______, _______
     )
@@ -171,7 +171,8 @@ enum combos {
     CB_RBRC,
     CB_ESC,
     CB_TAB,
-    CB_SCROLL  // also active on the navigation and mouse layers
+    CB_SCROLL,   // D+F; this and the next are also active on the mouse layer
+    CB_SCROLL_R  // J+K
 };
 
 const uint16_t PROGMEM cb_lcbr[]   = {KC_E, KC_R, COMBO_END};
@@ -183,6 +184,7 @@ const uint16_t PROGMEM cb_rbrc[]   = {KC_M, KC_COMM, COMBO_END};
 const uint16_t PROGMEM cb_esc[]    = {KC_Q, KC_W, COMBO_END};
 const uint16_t PROGMEM cb_tab[]    = {KC_W, KC_E, COMBO_END};
 const uint16_t PROGMEM cb_scroll[] = {HM_D, HM_F, COMBO_END};
+const uint16_t PROGMEM cb_scrl_r[] = {HM_J, HM_K, COMBO_END};
 
 combo_t key_combos[] = {
     [CB_LCBR]   = COMBO(cb_lcbr, KC_LCBR),
@@ -194,15 +196,16 @@ combo_t key_combos[] = {
     [CB_ESC]    = COMBO(cb_esc, KC_ESC),
     [CB_TAB]    = COMBO(cb_tab, KC_TAB),
     [CB_SCROLL] = COMBO(cb_scroll, SCRL_HLD),
+    [CB_SCROLL_R] = COMBO(cb_scrl_r, SCRL_HLD),
 };
 
 uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
-    return combo_index == CB_SCROLL ? COMBO_TERM_SCROLL : COMBO_TERM;
+    return combo_index >= CB_SCROLL ? COMBO_TERM_SCROLL : COMBO_TERM;
 }
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
     uint8_t layer = get_highest_layer(layer_state);
-    if (combo_index == CB_SCROLL && (layer == _NAVI || layer == _MOUSE)) {
+    if (combo_index >= CB_SCROLL && layer == _MOUSE) {
         return true;
     }
     return layer <= _WIN;
@@ -255,7 +258,7 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     return IS_QK_LAYER_TAP(keycode);
 }
 
-// Set while the D+F combo is held: the trackball scrolls at once, without
+// Set while the D+F or J+K combo is held: the trackball scrolls at once, without
 // waiting for a layer key to resolve as held.
 static bool scroll_held = false;
 
