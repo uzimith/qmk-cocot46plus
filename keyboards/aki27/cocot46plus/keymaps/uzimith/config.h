@@ -14,6 +14,10 @@
 #define HRM_PRIOR_IDLE 70
 
 #define COMBO_TERM 30
+// The D+F scroll combo is pressed on purpose, so it gets a longer window
+// (see get_combo_term); the others sit on common letter pairs.
+#define COMBO_TERM_PER_COMBO
+#define COMBO_TERM_SCROLL 60
 #define COMBO_ONLY_FROM_LAYER 0
 #define COMBO_SHOULD_TRIGGER
 

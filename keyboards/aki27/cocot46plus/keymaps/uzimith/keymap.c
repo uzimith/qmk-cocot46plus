@@ -186,6 +186,10 @@ combo_t key_combos[] = {
     [CB_SCROLL] = COMBO(cb_scroll, SCRL_HLD),
 };
 
+uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
+    return combo_index == CB_SCROLL ? COMBO_TERM_SCROLL : COMBO_TERM;
+}
+
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
     uint8_t layer = get_highest_layer(layer_state);
     if (combo_index == CB_SCROLL && layer == _NAVI) {
