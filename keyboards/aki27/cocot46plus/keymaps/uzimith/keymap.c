@@ -235,10 +235,10 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
             hrm_idle = TIMER_DIFF_16(record->event.time, last_press) >= HRM_PRIOR_IDLE;
         }
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-        // A shortcut right after moving the ball (Cmd+C, Shift+F...): with a
+        // A shortcut right after moving the ball (Cmd+C, Cmd+V...): with a
         // modifier held, the mouse layer steps aside so the key types what
-        // it says. Click with the thumb button to add a modifier to a click.
-        else if (layer_state_is(_MOUSE) && (get_mods() || mod_taps_down)) {
+        // it says. The left and right clicks stay, for Cmd+click and the like.
+        else if (layer_state_is(_MOUSE) && (get_mods() || mod_taps_down) && keycode != KC_MS_BTN1 && keycode != KC_MS_BTN2) {
             layer_off(_MOUSE);
         }
 #endif
